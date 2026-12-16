@@ -20,13 +20,18 @@ export const getSiteLogoAbsoluteUrl = (): string => {
 /**
  * Canonical site origin (no trailing slash).
  * 1) `NEXT_PUBLIC_SITE_URL` when set (use for production custom domain, e.g. `https://trivonprotection.com`).
- * 2) On Vercel, `VERCEL_URL` is set automatically (e.g. `trivion-protection.vercel.app`); we prefix `https://`
- *    so preview/production deployments get correct metadata without extra env until you add a custom domain.
- * 3) Otherwise local / non-Vercel fallback for development.
+ * 2) On Vercel production, `VERCEL_PROJECT_PRODUCTION_URL` is the stable address (the custom domain once one is
+ *    connected, otherwise `trivion-protection.vercel.app`). `VERCEL_URL` is different for every deployment, so using
+ *    it in production gave Google a temporary, login-protected address.
+ * 3) On Vercel previews, `VERCEL_URL` is the address of that preview.
+ * 4) Otherwise local / non-Vercel fallback for development.
  */
 export const getSiteUrl = () => {
   const explicit = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "").trim();
   if (explicit) return explicit;
+
+  const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL?.replace(/\/$/, "").trim();
+  if (process.env.VERCEL_ENV === "production" && productionHost) return `https://${productionHost}`;
 
   const vercelHost = process.env.VERCEL_URL?.replace(/\/$/, "").trim();
   if (vercelHost) return `https://${vercelHost}`;
